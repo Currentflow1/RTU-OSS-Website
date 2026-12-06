@@ -22,7 +22,7 @@
         </div>
 
         <a
-            href="{% url 'research:admin_announcement_create' %}"
+            href="{% url 'dashboard:announcement_create' %}"
             class="inline-flex items-center justify-center rounded-lg bg-[#6f4328] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4d2d1c]"
         >
             New Announcement
@@ -68,7 +68,7 @@
                         </a>
 
                         <a
-                            href="{% url 'research:admin_announcement_edit' announcement.pk %}"
+                            href="{% url 'dashboard:announcement_edit' announcement.pk %}"
                             class="rounded-lg bg-[#6f4328] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4d2d1c]"
                         >
                             Edit
@@ -76,7 +76,7 @@
 
                         <form
                             method="post"
-                            action="{% url 'research:admin_announcement_delete' announcement.pk %}"
+                            action="{% url 'dashboard:announcement_delete' announcement.pk %}"
                             onsubmit="return confirm('Delete this announcement?');"
                         >
                             {% csrf_token %}
@@ -102,7 +102,7 @@
                 </p>
 
                 <a
-                    href="{% url 'research:admin_announcement_create' %}"
+                    href="{% url 'dashboard:announcement_create' %}"
                     class="mt-5 inline-flex items-center rounded-lg bg-[#6f4328] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4d2d1c]"
                 >
                     Create Announcement

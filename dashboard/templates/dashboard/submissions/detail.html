@@ -8,7 +8,7 @@
 <section class="mx-auto max-w-5xl px-6 py-12 lg:px-8">
     <div class="mb-8">
         <a
-            href="{% url 'research:admin_submission_list' %}"
+            href="{% url 'dashboard:submission_list' %}"
             class="inline-flex items-center text-sm font-semibold text-[#6f4328] transition hover:text-[#3f2618]"
         >
             <svg
@@ -295,7 +295,7 @@
                 <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
                     <form
                         method="post"
-                        action="{% url 'research:admin_submission_reject' submission.pk %}"
+                        action="{% url 'dashboard:submission_reject' submission.pk %}"
                     >
                         {% csrf_token %}
 
@@ -309,7 +309,7 @@
 
                     <form
                         method="post"
-                        action="{% url 'research:admin_submission_approve' submission.pk %}"
+                        action="{% url 'dashboard:submission_approve' submission.pk %}"
                     >
                         {% csrf_token %}
 
@@ -317,7 +317,7 @@
                             type="submit"
                             class="inline-flex w-full items-center justify-center rounded-lg bg-[#6f4328] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4d2d1c] sm:w-auto"
                         >
-                            Approve & Publish
+                            Approve &amp; Publish
                         </button>
                     </form>
                 </div>

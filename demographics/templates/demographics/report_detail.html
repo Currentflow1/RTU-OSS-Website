@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {{ report.title }} · RTUOSS Digital Library
+{% endblock title %}
+
+{% block content %}
+<section class="mx-auto max-w-5xl px-6 py-12 lg:px-8">
+    <a
+        href="{% url 'demographics:report_list' %}"
+        class="text-sm font-semibold text-[#6f4328] hover:text-[#3f2618]"
+    >
+        ← All reports
+    </a>
+
+    {% if not report.is_published %}
+        <div class="mt-4 rounded-lg border border-[#d8c3a8] bg-[#f3eadc] px-4 py-3 text-sm font-semibold text-[#6f4328]">
+            Draft preview. Only administrators can see this page.
+        </div>
+    {% endif %}
+
+    <div class="mt-5">
+        <div class="flex items-center gap-2 text-xs text-[#8a6d56]">
+            {% if report.year %}
+                <span class="rounded-full bg-[#f3eadc] px-2.5 py-1 font-semibold text-[#6f4328]">
+                    {{ report.year }}
+                </span>
+            {% endif %}
+
+            {% if report.published_at %}
+                <span>Published {{ report.published_at|date:"F d, Y" }}</span>
+            {% endif %}
+        </div>
+
+        <h1 class="mt-3 text-3xl font-bold leading-tight tracking-tight text-[#3f2618]">
+            {{ report.title }}
+        </h1>
+
+        <p class="mt-4 whitespace-pre-line text-sm leading-7 text-[#765c48]">
+            {{ report.summary }}
+        </p>
+    </div>
+
+    {% if report.charts.all %}
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+            {% for chart in report.charts.all %}
+                <figure class="rounded-xl border border-[#d8c3a8] bg-white p-5 shadow-sm {% if chart.full_width %}md:col-span-2{% endif %}">
+                    <figcaption class="mb-4">
+                        <h2 class="text-base font-semibold text-[#3f2618]">
+                            {{ chart.title }}
+                        </h2>
+
+                        {% if chart.description %}
+                            <p class="mt-1 text-xs leading-5 text-[#8a6d56]">
+                                {{ chart.description }}
+                            </p>
+                        {% endif %}
+                    </figcaption>
+
+                    <div class="relative {% if chart.full_width %}h-80{% else %}h-72{% endif %}">
+                        <canvas
+                            role="img"
+                            aria-label="{{ chart.title }}"
+                            data-chart-data="{{ chart.data_id }}"
+                        ></canvas>
+                    </div>
+
+                    {{ chart.config|json_script:chart.data_id }}
+                </figure>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if report.figures.all %}
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+            {% for figure in report.figures.all %}
+                <figure class="overflow-hidden rounded-xl border border-[#d8c3a8] bg-white shadow-sm">
+                    <img src="{{ figure.image.url }}" alt="{{ figure.caption|default:report.title }}" class="w-full">
+
+                    {% if figure.caption %}
+                        <figcaption class="border-t border-[#eadcc9] px-4 py-3 text-xs text-[#765c48]">
+                            {{ figure.caption }}
+                        </figcaption>
+                    {% endif %}
+                </figure>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if report.document %}
+        {% url 'demographics:report_file' report.slug as pdf_url %}
+
+        <div class="mt-10 flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-[#3f2618]">Full Report</h2>
+
+            <a
+                href="{{ pdf_url }}"
+                target="_blank"
+                rel="noopener"
+                class="text-sm font-semibold text-[#6f4328] hover:text-[#3f2618]"
+            >
+                Open PDF in new tab →
+            </a>
+        </div>
+
+        <div class="mt-4 overflow-hidden rounded-xl border border-[#d8c3a8] bg-[#f3eadc] shadow-sm">
+            <iframe
+                src="{% static 'research/pdfjs/web/viewer.html' %}?file={{ pdf_url|urlencode }}"
+                class="h-[80vh] w-full border-0"
+                title="Demographic report PDF"
+            ></iframe>
+        </div>
+    {% endif %}
+</section>
+
+{% if report.charts.all %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        const COLORS = ["#6f4328", "#5d765d", "#c9a27e", "#a65d6a", "#8a8a5c", "#d8c3a8"];
+        const INK = "#765c48";
+        const GRID = "#eadcc9";
+
+        Chart.defaults.font.family = "inherit";
+
+        function fmt(value, unit) {
+            return Number(value).toLocaleString() + (unit || "");
+        }
+
+        document.querySelectorAll("canvas[data-chart-data]").forEach(function (canvas) {
+            const spec = JSON.parse(
+                document.getElementById(canvas.dataset.chartData).textContent
+            );
+            const circular = spec.type === "doughnut" || spec.type === "pie";
+            const isLine = spec.type === "line";
+
+            const datasets = spec.datasets.map(function (series, i) {
+                const color = COLORS[i % COLORS.length];
+
+                if (circular) {
+                    return {
+                        label: series.label,
+                        data: series.data,
+                        backgroundColor: COLORS.slice(0, spec.labels.length),
+                        borderColor: "#ffffff",
+                        borderWidth: 2,
+                    };
+                }
+
+                if (isLine) {
+                    return {
+                        label: series.label,
+                        data: series.data,
+                        borderColor: color,
+                        backgroundColor: color + "26",
+                        fill: spec.datasets.length === 1,
+                        tension: 0.3,
+                        borderWidth: 2.5,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                    };
+                }
+
+                return {
+                    label: series.label,
+                    data: series.data,
+                    backgroundColor: color,
+                    borderRadius: 4,
+                    maxBarThickness: 48,
+                };
+            });
+
+            const options = {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: spec.horizontal ? "y" : "x",
+                plugins: {
+                    legend: {
+                        display: circular || spec.datasets.length > 1,
+                        position: "bottom",
+                        labels: { color: INK, usePointStyle: true, boxWidth: 8 },
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                if (circular) {
+                                    const sum = ctx.dataset.data.reduce(function (a, b) {
+                                        return a + b;
+                                    }, 0);
+                                    const share = (ctx.parsed / sum * 100).toFixed(1);
+                                    return " " + ctx.label + ": " + fmt(ctx.parsed) + " (" + share + "%)";
+                                }
+
+                                const value = spec.horizontal ? ctx.parsed.x : ctx.parsed.y;
+                                return " " + ctx.dataset.label + ": " + fmt(value, spec.unit);
+                            },
+                        },
+                    },
+                },
+            };
+
+            if (circular) {
+                options.cutout = spec.type === "doughnut" ? "62%" : 0;
+            } else {
+                const valueAxis = {
+                    beginAtZero: spec.beginAtZero,
+                    stacked: spec.stacked,
+                    grid: { color: GRID },
+                    ticks: {
+                        color: INK,
+                        callback: function (v) { return fmt(v, spec.unit); },
+                    },
+                };
+                const categoryAxis = {
+                    stacked: spec.stacked,
+                    grid: { display: false },
+                    ticks: { color: INK },
+                };
+
+                options.scales = spec.horizontal
+                    ? { x: valueAxis, y: categoryAxis }
+                    : { x: categoryAxis, y: valueAxis };
+            }
+
+            new Chart(canvas, {
+                type: spec.type,
+                data: { labels: spec.labels, datasets: datasets },
+                options: options,
+            });
+        });
+    })();
+</script>
+{% endif %}
+{% endblock content %}

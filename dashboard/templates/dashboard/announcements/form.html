@@ -16,7 +16,11 @@
         </h1>
 
         <p class="mt-3 text-sm leading-6 text-[#765c48]">
-            Create an announcement for the RTUOSS Digital Library.
+            {% if announcement %}
+                Update this announcement.
+            {% else %}
+                Create an announcement for the RTUOSS Digital Library.
+            {% endif %}
         </p>
     </div>
 
@@ -67,7 +71,7 @@
 
         <div class="flex flex-col-reverse gap-3 border-t border-[#eadcc9] bg-[#fffaf2] px-6 py-5 sm:flex-row sm:justify-end">
             <a
-                href="{% url 'research:admin_announcement_list' %}"
+                href="{% url 'dashboard:announcement_list' %}"
                 class="inline-flex items-center justify-center rounded-lg border border-[#d8c3a8] bg-white px-5 py-2.5 text-sm font-semibold text-[#6f4328] hover:bg-[#f3eadc]"
             >
                 Cancel

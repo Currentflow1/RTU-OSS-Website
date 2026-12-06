@@ -49,9 +49,12 @@ INSTALLED_APPS = [
     'tailwind',
     'theme',
 
+    'dashboard',
     'home',
     'research',
     'org',
+    'demographics',
+    
     'easter',
 ]
 

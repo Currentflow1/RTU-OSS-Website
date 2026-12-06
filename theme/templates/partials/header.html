@@ -1,5 +1,6 @@
 {% load static %}
 
+{% with app=request.resolver_match.app_name name=request.resolver_match.url_name %}
 <header class="sticky top-0 z-50 border-b border-amber-900/20 bg-[#f8f3e9]">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
@@ -25,24 +26,28 @@
                     </p>
 
                     <p class="truncate text-base font-bold tracking-tight text-[#3f2618] sm:text-lg lg:text-xl">
-                        {% if request.resolver_match.app_name == "home" %}
+                        {% if app == "home" %}
                             BS Statistics
-                        {% elif request.resolver_match.app_name == "easter" %}
+                        {% elif app == "easter" %}
                             Hidden Games
-                        {% elif request.resolver_match.app_name == "org" %}
+                        {% elif app == "org" %}
                             Announcements
+                        {% elif app == "demographics" %}
+                            RTU Statistics
                         {% else %}
                             Digital Library
                         {% endif %}
                     </p>
 
                     <p class="hidden text-xs text-[#765c48] sm:block">
-                        {% if request.resolver_match.app_name == "home" %}
+                        {% if app == "home" %}
                             Rizal Technological University
-                        {% elif request.resolver_match.app_name == "easter" %}
-                            Probability & Statistical Reasoning
-                        {% elif request.resolver_match.app_name == "org" %}
+                        {% elif app == "easter" %}
+                            Probability &amp; Statistical Reasoning
+                        {% elif app == "org" %}
                             Organization Updates
+                        {% elif app == "demographics" %}
+                            Demographic Reports
                         {% else %}
                             Institutional Research Archive
                         {% endif %}
@@ -50,31 +55,43 @@
                 </div>
             </a>
 
-            <nav class="hidden items-center gap-1 lg:flex">
+            <nav class="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
                 <a
                     href="{% url 'home:home' %}"
-                    class="rounded-lg px-3 py-2 text-sm font-semibold text-[#6f4328] transition hover:bg-[#f3eadc] hover:text-[#3f2618]"
+                    {% if app == "home" %}aria-current="page"{% endif %}
+                    class="rounded-lg px-2.5 py-2 text-sm font-semibold transition xl:px-3 {% if app == 'home' %}bg-[#f3eadc] text-[#3f2618]{% else %}text-[#6f4328] hover:bg-[#f3eadc] hover:text-[#3f2618]{% endif %}"
                 >
                     Home
                 </a>
 
                 <a
                     href="{% url 'research:home' %}"
-                    class="rounded-lg px-3 py-2 text-sm font-semibold text-[#6f4328] transition hover:bg-[#f3eadc] hover:text-[#3f2618]"
+                    {% if app == "research" and name != "research_submit" and name != "submission_success" %}aria-current="page"{% endif %}
+                    class="rounded-lg px-2.5 py-2 text-sm font-semibold transition xl:px-3 {% if app == 'research' and name != 'research_submit' and name != 'submission_success' %}bg-[#f3eadc] text-[#3f2618]{% else %}text-[#6f4328] hover:bg-[#f3eadc] hover:text-[#3f2618]{% endif %}"
                 >
                     Research
                 </a>
 
                 <a
                     href="{% url 'org:home' %}"
-                    class="rounded-lg px-3 py-2 text-sm font-semibold text-[#6f4328] transition hover:bg-[#f3eadc] hover:text-[#3f2618]"
+                    {% if app == "org" %}aria-current="page"{% endif %}
+                    class="rounded-lg px-2.5 py-2 text-sm font-semibold transition xl:px-3 {% if app == 'org' %}bg-[#f3eadc] text-[#3f2618]{% else %}text-[#6f4328] hover:bg-[#f3eadc] hover:text-[#3f2618]{% endif %}"
                 >
                     Announcements
                 </a>
 
                 <a
+                    href="{% url 'demographics:report_list' %}"
+                    {% if app == "demographics" %}aria-current="page"{% endif %}
+                    class="rounded-lg px-2.5 py-2 text-sm font-semibold transition xl:px-3 {% if app == 'demographics' %}bg-[#f3eadc] text-[#3f2618]{% else %}text-[#6f4328] hover:bg-[#f3eadc] hover:text-[#3f2618]{% endif %}"
+                >
+                    RTU Statistics
+                </a>
+
+                <a
                     href="{% url 'research:research_submit' %}"
-                    class="rounded-lg px-3 py-2 text-sm font-semibold text-[#6f4328] transition hover:bg-[#f3eadc] hover:text-[#3f2618]"
+                    {% if name == "research_submit" or name == "submission_success" %}aria-current="page"{% endif %}
+                    class="rounded-lg px-2.5 py-2 text-sm font-semibold transition xl:px-3 {% if name == 'research_submit' or name == 'submission_success' %}bg-[#f3eadc] text-[#3f2618]{% else %}text-[#6f4328] hover:bg-[#f3eadc] hover:text-[#3f2618]{% endif %}"
                 >
                     Submit Research
                 </a>
@@ -83,12 +100,9 @@
             <form
                 method="get"
                 action="{% url 'research:search' %}"
-                class="hidden min-w-0 lg:block lg:w-72 xl:w-80"
+                class="hidden min-w-0 lg:block lg:w-48 xl:w-72"
             >
-                <label
-                    for="desktop-search"
-                    class="sr-only"
-                >
+                <label for="desktop-search" class="sr-only">
                     Search the research archive
                 </label>
 
@@ -129,11 +143,7 @@
                     stroke-width="2"
                     aria-hidden="true"
                 >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M4 6h16M4 12h16M4 18h16"
-                    />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
             </button>
 
@@ -143,47 +153,54 @@
             id="mobile-menu"
             class="hidden border-t border-[#eadcc9] pb-4 pt-4 lg:hidden"
         >
-            <nav class="space-y-1">
+            <nav class="space-y-1" aria-label="Mobile navigation">
                 <a
                     href="{% url 'home:home' %}"
-                    class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc]"
+                    {% if app == "home" %}aria-current="page"{% endif %}
+                    class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc] {% if app == 'home' %}bg-[#f3eadc]{% endif %}"
                 >
                     Home
                 </a>
 
                 <a
                     href="{% url 'research:home' %}"
-                    class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc]"
+                    {% if app == "research" and name != "research_submit" and name != "submission_success" %}aria-current="page"{% endif %}
+                    class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc] {% if app == 'research' and name != 'research_submit' and name != 'submission_success' %}bg-[#f3eadc]{% endif %}"
                 >
                     Research
                 </a>
 
                 <a
                     href="{% url 'org:home' %}"
-                    class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc]"
+                    {% if app == "org" %}aria-current="page"{% endif %}
+                    class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc] {% if app == 'org' %}bg-[#f3eadc]{% endif %}"
                 >
                     Announcements
                 </a>
 
                 <a
+                    href="{% url 'demographics:report_list' %}"
+                    {% if app == "demographics" %}aria-current="page"{% endif %}
+                    class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc] {% if app == 'demographics' %}bg-[#f3eadc]{% endif %}"
+                >
+                    RTU Statistics
+                </a>
+
+                <a
                     href="{% url 'research:research_submit' %}"
-                    class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc]"
+                    {% if name == "research_submit" or name == "submission_success" %}aria-current="page"{% endif %}
+                    class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc] {% if name == 'research_submit' or name == 'submission_success' %}bg-[#f3eadc]{% endif %}"
                 >
                     Submit Research
                 </a>
-
-                <div class="my-3 border-t border-[#eadcc9]"></div>
             </nav>
 
             <form
                 method="get"
                 action="{% url 'research:search' %}"
-                class="mt-4"
+                class="mt-4 border-t border-[#eadcc9] pt-4"
             >
-                <label
-                    for="mobile-search"
-                    class="sr-only"
-                >
+                <label for="mobile-search" class="sr-only">
                     Search the research archive
                 </label>
 
@@ -209,6 +226,7 @@
 
     </div>
 </header>
+{% endwith %}
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -220,27 +238,23 @@
             return;
         }
 
+        const OPEN_ICON = '<path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M6 18L18 6" />';
+        const CLOSED_ICON = '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />';
+
+        function setOpen(open) {
+            button.setAttribute("aria-expanded", String(open));
+            menu.classList.toggle("hidden", !open);
+            icon.innerHTML = open ? OPEN_ICON : CLOSED_ICON;
+        }
+
         button.addEventListener("click", function () {
-            const isOpen = button.getAttribute("aria-expanded") === "true";
+            setOpen(button.getAttribute("aria-expanded") !== "true");
+        });
 
-            button.setAttribute("aria-expanded", String(!isOpen));
-            menu.classList.toggle("hidden", isOpen);
-
-            icon.innerHTML = isOpen
-                ? `
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M4 6h16M4 12h16M4 18h16"
-                    />
-                `
-                : `
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M6 6l12 12M6 18L18 6"
-                    />
-                `;
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                setOpen(false);
+            }
         });
     });
 </script>
