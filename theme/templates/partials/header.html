@@ -73,19 +73,19 @@
                 </a>
 
                 <a
+                    href="{% url 'demographics:report_list' %}"
+                    {% if app == "demographics" %}aria-current="page"{% endif %}
+                    class="rounded-lg px-2.5 py-2 text-sm font-semibold transition xl:px-3 {% if app == 'demographics' %}bg-[#f3eadc] text-[#3f2618]{% else %}text-[#6f4328] hover:bg-[#f3eadc] hover:text-[#3f2618]{% endif %}"
+                >
+                    RTU Demographics
+                </a>
+
+                <a
                     href="{% url 'org:home' %}"
                     {% if app == "org" %}aria-current="page"{% endif %}
                     class="rounded-lg px-2.5 py-2 text-sm font-semibold transition xl:px-3 {% if app == 'org' %}bg-[#f3eadc] text-[#3f2618]{% else %}text-[#6f4328] hover:bg-[#f3eadc] hover:text-[#3f2618]{% endif %}"
                 >
                     Announcements
-                </a>
-
-                <a
-                    href="{% url 'demographics:report_list' %}"
-                    {% if app == "demographics" %}aria-current="page"{% endif %}
-                    class="rounded-lg px-2.5 py-2 text-sm font-semibold transition xl:px-3 {% if app == 'demographics' %}bg-[#f3eadc] text-[#3f2618]{% else %}text-[#6f4328] hover:bg-[#f3eadc] hover:text-[#3f2618]{% endif %}"
-                >
-                    RTU Statistics
                 </a>
 
                 <a
@@ -171,19 +171,19 @@
                 </a>
 
                 <a
+                    href="{% url 'demographics:report_list' %}"
+                    {% if app == "demographics" %}aria-current="page"{% endif %}
+                    class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc] {% if app == 'demographics' %}bg-[#f3eadc]{% endif %}"
+                >
+                    RTU Demographics
+                </a>
+
+                <a
                     href="{% url 'org:home' %}"
                     {% if app == "org" %}aria-current="page"{% endif %}
                     class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc] {% if app == 'org' %}bg-[#f3eadc]{% endif %}"
                 >
                     Announcements
-                </a>
-
-                <a
-                    href="{% url 'demographics:report_list' %}"
-                    {% if app == "demographics" %}aria-current="page"{% endif %}
-                    class="block rounded-lg px-3 py-3 text-sm font-semibold text-[#3f2618] transition hover:bg-[#f3eadc] {% if app == 'demographics' %}bg-[#f3eadc]{% endif %}"
-                >
-                    RTU Statistics
                 </a>
 
                 <a

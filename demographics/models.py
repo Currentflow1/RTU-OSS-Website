@@ -7,14 +7,62 @@ from django.utils import timezone
 from django.utils.text import slugify
 
 
+def _unique_slug(model, text, fallback):
+    base = slugify(text) or fallback
+    slug, counter = base, 2
+    while model.objects.filter(slug=slug).exists():
+        slug = f"{base}-{counter}"
+        counter += 1
+    return slug
+
+
+class DemographicCategory(models.Model):
+    name = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=140, unique=True, blank=True, editable=False)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name_plural = "demographic categories"
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse("demographics:category_detail", args=[self.slug])
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = _unique_slug(DemographicCategory, self.name, "category")
+        super().save(*args, **kwargs)
+
+
 class DemographicReport(models.Model):
     title = models.CharField(max_length=255)
     slug = models.SlugField(max_length=280, unique=True, blank=True, editable=False)
-    summary = models.TextField()
+    category = models.ForeignKey(
+        DemographicCategory,
+        null=True,  # lets existing rows migrate; the admin still requires it
+        on_delete=models.PROTECT,
+        related_name="reports",
+    )
+    summary = models.TextField(help_text="Shown on cards and at the top of the report.")
+    key_findings = models.TextField(
+        blank=True,
+        help_text="One finding per line.",
+    )
+    methodology = models.TextField(blank=True)
+    prepared_by = models.CharField(max_length=255, blank=True)
+    data_source = models.CharField(max_length=255, blank=True)
+    period_covered = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text='Example: "AY 2014–2024".',
+    )
     year = models.PositiveSmallIntegerField(
         null=True,
         blank=True,
-        help_text="The year the data refers to.",
+        help_text="Reference year of the data.",
     )
     document = models.FileField(
         upload_to="demographics/reports/%Y/",
@@ -46,20 +94,18 @@ class DemographicReport(models.Model):
     def get_absolute_url(self):
         return reverse("demographics:report_detail", args=[self.slug])
 
+    @property
+    def findings_list(self):
+        return [line.strip() for line in self.key_findings.splitlines() if line.strip()]
+
     def save(self, *args, **kwargs):
         if not self.slug:
-            base = slugify(self.title) or "report"
-            slug, counter = base, 2
-            while DemographicReport.objects.filter(slug=slug).exists():
-                slug = f"{base}-{counter}"
-                counter += 1
-            self.slug = slug
+            self.slug = _unique_slug(DemographicReport, self.title, "report")
 
         if self.is_published and self.published_at is None:
             self.published_at = timezone.now()
 
         super().save(*args, **kwargs)
-
 
 class ReportChart(models.Model):
     class ChartType(models.TextChoices):
